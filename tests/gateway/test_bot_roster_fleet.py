@@ -135,8 +135,9 @@ def _rows(result):
 @pytest.mark.asyncio
 async def test_every_bot_row_resolves_its_own_bot_chat_whichever_bot_is_active(fleet):
     chats = await fleet.bot_chats()
-    # "Open recent session" offers the newest chat a picker shows: never a hidden Bot Chat.
-    recent = {**chats, 'gamma': fleet.gamma_chat}
+    # "Open recent session" offers the newest chat a picker shows: never a hidden Bot Chat. A first
+    # delivery's Bot Chat is born hidden like the Desktop's (#148805), so alpha, with no other chat, has none.
+    recent = {**chats, 'gamma': fleet.gamma_chat, 'alpha': None}
     desktop = fleet.connect('default', scope='host')
     for active in chats:  # route the shared socket to every bot once, as a click does
         await fleet.call(desktop, 'session.list', profile=active)

@@ -381,6 +381,10 @@ async def _create_bot_chat(authority, actor, *, displace=None):
             await tracked_write(authority, partial(commit_local_session, store, epoch=authority.epoch, receipt=ref))
             ref = restore_local_session(authority, ref['session_id'])
         await tracked_write(authority, partial(title_new_session, authority, ref, 'Bot Chat'))
+        # Born hidden like every client-minted Bot Chat (session.create hidden=true): hidden is what makes the
+        # row the canonical chat rather than a visible session that happens to share the name, so a visible
+        # mint lists as a duplicate beside the user's own session (#148805).
+        await tracked_write(authority, partial(store.sessions.set_hidden, ref.session_id, True))
         return ref
 
 

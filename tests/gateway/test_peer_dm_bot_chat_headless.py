@@ -274,7 +274,8 @@ async def test_peer_minted_bot_chat_is_listed_for_the_local_owner(headless):
     # The Bots roster's forever-chat registry and the TUI/Desktop pickers.
     by_title = await _rpc(local, 'session.list', title='Bot Chat')
     assert [row['session_id'] for row in by_title['sessions']] == [session_id]
-    live = await _rpc(local, 'session.list')
+    # Born hidden like a Desktop-minted Bot Chat (#148805): out of the default picker, still the owner's to list.
+    live = await _rpc(local, 'session.list', include_hidden=True)
     assert session_id in {row['id'] for row in live['sessions']}, live
 
 

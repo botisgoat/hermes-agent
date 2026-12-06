@@ -51,6 +51,7 @@ async def test_renamed_or_deleted_bot_chat_gets_a_fresh_replacement(bot):
     first = await _target_id(bot)
     assert await _target_id(bot) == first  # converges: resolved by title, never re-created
 
+    db.sessions.set_hidden(first, False)  # a hidden canonical chat refuses renames; un-hidden, it is ordinary
     db.sessions.set_title(first, 'Planning notes')
     second = await _target_id(bot)
     assert second != first
@@ -67,3 +68,14 @@ async def test_renamed_or_deleted_bot_chat_gets_a_fresh_replacement(bot):
     assert session_row(db, second) is None
     assert session_row(db, third)['title'] == 'Bot Chat'
     assert await _target_id(bot) == third
+
+
+@pytest.mark.asyncio
+async def test_delivery_minted_bot_chat_is_born_hidden(bot):
+    """Regression for #148805: the Bot Chat a first delivery mints carries the canonical identity a client
+    create gives it (title and hidden), so it is not listed beside the user's own session as a duplicate."""
+    db = bot.authority.persistence
+    sid = await _target_id(bot)
+    row = session_row(db, sid)
+    assert (row['title'], row['hidden']) == ('Bot Chat', 1)
+    assert await _target_id(bot) == sid  # still resolves as the canonical chat once hidden
